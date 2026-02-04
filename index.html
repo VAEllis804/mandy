@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Yes or No?</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: radial-gradient(circle at top, #1e1e2f, #0f0f18);
+      color: white;
+      overflow: hidden;
+      position: relative;
+      flex-direction: column;
+    }
+
+    h1 {
+      font-size: 3rem;
+      margin-bottom: 5rem; /* moved higher */
+      text-align: center;
+      z-index: 1;
+    }
+
+    #yes, #no {
+      padding: 1rem 2.5rem;
+      font-size: 1.5rem;
+      border: none;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.2s ease;
+      position: absolute;
+    }
+
+    #yes {
+      background: #4ade80;
+      color: #064e3b;
+    }
+
+    #no {
+      background: #f87171;
+      color: #7f1d1d;
+    }
+
+    .yay, .sad {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      gap: 1.5rem;
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+    }
+
+    .yay h2, .sad h2 {
+      font-size: 5rem;
+      margin: 0;
+    }
+
+    .yay img, .sad img {
+      width: 300px;
+      max-width: 80vw;
+      border-radius: 1rem;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+    }
+  </style>
+</head>
+<body>
+  <h1 id="mainText">Mandy, will you be my valentine?</h1>
+  <button id="yes">Yes</button>
+  <button id="no">No</button>
+
+  <div class="yay" id="yayState">
+    <h2>YAY 😍</h2>
+    <img src="https://media.giphy.com/media/l0MYt5jPR6QX5pnqM/giphy.gif" alt="Mind blown gif" />
+  </div>
+
+  <div class="sad" id="sadState">
+    <h2>Oh no 😢</h2>
+    <img src="https://media.giphy.com/media/3o6Zt481isNVuQI1l6/giphy.gif" alt="Sad gif" />
+  </div>
+
+  <script>
+    const yesBtn = document.getElementById('yes');
+    const noBtn = document.getElementById('no');
+    const yayState = document.getElementById('yayState');
+    const sadState = document.getElementById('sadState');
+    const mainText = document.getElementById('mainText');
+
+    // Initial positions: pair in center with space between
+    const spacing = 150;
+    const centerX = window.innerWidth / 2;
+    const centerY = window.innerHeight / 2;
+
+    yesBtn.style.left = (centerX - spacing/2 - yesBtn.offsetWidth/2) + 'px';
+    yesBtn.style.top = (centerY + 50 - yesBtn.offsetHeight/2) + 'px';
+
+    noBtn.style.left = (centerX + spacing/2 - noBtn.offsetWidth/2) + 'px';
+    noBtn.style.top = (centerY + 50 - noBtn.offsetHeight/2) + 'px';
+
+    // NO button runs away from cursor
+    document.addEventListener('mousemove', (e) => {
+      const rect = noBtn.getBoundingClientRect();
+      const btnX = rect.left + rect.width / 2;
+      const btnY = rect.top + rect.height / 2;
+      const dx = btnX - e.clientX;
+      const dy = btnY - e.clientY;
+      const distance = Math.hypot(dx, dy);
+
+      const panicRadius = 150;
+      if (distance < panicRadius) {
+        const strength = (panicRadius - distance) / panicRadius * 30;
+        let newLeft = rect.left + (dx / distance) * strength;
+        let newTop = rect.top + (dy / distance) * strength;
+
+        newLeft = Math.max(0, Math.min(window.innerWidth - rect.width, newLeft));
+        newTop = Math.max(0, Math.min(window.innerHeight - rect.height, newTop));
+
+        noBtn.style.left = newLeft + 'px';
+        noBtn.style.top = newTop + 'px';
+      }
+    });
+
+    // YES button grows as cursor gets closer
+    document.addEventListener('mousemove', (e) => {
+      const rect = yesBtn.getBoundingClientRect();
+      const dx = e.clientX - (rect.left + rect.width / 2);
+      const dy = e.clientY - (rect.top + rect.height / 2);
+      const distance = Math.hypot(dx, dy);
+
+      const scale = Math.max(1, 2.2 - distance / 150);
+      yesBtn.style.transform = `scale(${scale})`;
+    });
+
+    // YES clicked → YAY state
+    yesBtn.addEventListener('click', () => {
+      yesBtn.style.display = 'none';
+      noBtn.style.display = 'none';
+      mainText.style.display = 'none';
+      yayState.style.display = 'flex';
+    });
+
+    // NO clicked → SAD state
+    noBtn.addEventListener('click', () => {
+      yesBtn.style.display = 'none';
+      noBtn.style.display = 'none';
+      mainText.style.display = 'none';
+      sadState.style.display = 'flex';
+    });
+
+    // Adjust positions on window resize
+    window.addEventListener('resize', () => {
+      const centerX = window.innerWidth / 2;
+      const centerY = window.innerHeight / 2;
+      yesBtn.style.left = (centerX - spacing/2 - yesBtn.offsetWidth/2) + 'px';
+      yesBtn.style.top = (centerY + 50 - yesBtn.offsetHeight/2) + 'px';
+      noBtn.style.left = (centerX + spacing/2 - noBtn.offsetWidth/2) + 'px';
+      noBtn.style.top = (centerY + 50 - noBtn.offsetHeight/2) + 'px';
+    });
+  </script>
+</body>
+</html>
